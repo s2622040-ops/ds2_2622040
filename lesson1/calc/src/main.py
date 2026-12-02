@@ -24,56 +24,65 @@ class ExtraActionButton(CalcButton):
     color: ft.Colors = ft.Colors.BLACK
 
 @ft.control
+class MathButton(CalcButton):
+    bgcolor: ft.Colors = ft.Colors.GREEN
+    color: ft.Colors = ft.Colors.WHITE
+@ft.control
 class CalcApp(ft.Container):
     def init(self):
         self.reset()
-        self.width = 350
+        self.width = 430
         self.bgcolor = ft.Colors.BLACK
         self.border_radius = ft.BorderRadius.all(20)
         self.padding = 20
         self.result = ft.Text(value="0", size=20, color=ft.Colors.WHITE) # 計算結果を格納
         self.content = ft.Column(
             controls=[
-                ft.Row(controls=[self.result],alignment=ft.MainAxisAlignment.END),
-                ft.Row(
-                    controls=[
-                        ExtraActionButton(content="AC",on_click=self.button_clicked),
-                        ExtraActionButton(content="+/-",on_click=self.button_clicked),
-                        ExtraActionButton(content="%",on_click=self.button_clicked),
-                        ActionButton(content="/",on_click=self.button_clicked),
-                    ]
-                ),
-                ft.Row(
-                    controls=[
-                        DigitButton(content="7",on_click=self.button_clicked),
-                        DigitButton(content="8",on_click=self.button_clicked),
-                        DigitButton(content="9",on_click=self.button_clicked),
-                        ActionButton(content="*",on_click=self.button_clicked),
-                    ]
-                ),
-                ft.Row(
-                    controls=[
-                        DigitButton(content="4",on_click=self.button_clicked),
-                        DigitButton(content="5",on_click=self.button_clicked),
-                        DigitButton(content="6",on_click=self.button_clicked),
-                        ActionButton(content="-",on_click=self.button_clicked),
-                    ]
-                ),
-                ft.Row(
-                    controls=[
-                        DigitButton(content="1",on_click=self.button_clicked),
-                        DigitButton(content="2",on_click=self.button_clicked),
-                        DigitButton(content="3",on_click=self.button_clicked),
-                        ActionButton(content="+",on_click=self.button_clicked),
-                    ]
-                ),
-                ft.Row(
-                    controls=[
-                        DigitButton(content="0", expand=2,on_click=self.button_clicked),
-                        DigitButton(content=".",on_click=self.button_clicked),
-                        ActionButton(content="=",on_click=self.button_clicked),
-                    ]
-                ),
+                    ft.Row(controls=[self.result],alignment=ft.MainAxisAlignment.END),
+                    ft.Row(
+                        controls=[
+                            ExtraActionButton(content="AC",on_click=self.button_clicked),
+                            ExtraActionButton(content="+/-",on_click=self.button_clicked),
+                            ExtraActionButton(content="%",on_click=self.button_clicked),
+                            ActionButton(content="/",on_click=self.button_clicked),
+                            MathButton(content="√",on_click=self.button_clicked)
+                        ]
+                    ),
+                    ft.Row(
+                        controls=[
+                            DigitButton(content="7",on_click=self.button_clicked),
+                            DigitButton(content="8",on_click=self.button_clicked),
+                            DigitButton(content="9",on_click=self.button_clicked),
+                            ActionButton(content="*",on_click=self.button_clicked),
+                            MathButton(content="x²",on_click=self.button_clicked)
+                        ]
+                    ),
+                    ft.Row(
+                        controls=[
+                            DigitButton(content="4",on_click=self.button_clicked),
+                            DigitButton(content="5",on_click=self.button_clicked),
+                            DigitButton(content="6",on_click=self.button_clicked),
+                            ActionButton(content="-",on_click=self.button_clicked),
+                            MathButton(content="1/x",on_click=self.button_clicked)
+                        ]
+                    ),
+                    ft.Row(
+                        controls=[
+                            DigitButton(content="1",on_click=self.button_clicked),
+                            DigitButton(content="2",on_click=self.button_clicked),
+                            DigitButton(content="3",on_click=self.button_clicked),
+                            ActionButton(content="+",on_click=self.button_clicked),
+                            MathButton(content="x³",on_click=self.button_clicked)
+                        ]
+                    ),
+                    ft.Row(
+                        controls=[
+                            DigitButton(content="0", expand=2,on_click=self.button_clicked),
+                            DigitButton(content=".",on_click=self.button_clicked),
+                            ActionButton(content="=",on_click=self.button_clicked),
+                            MathButton(content="xʸ",on_click=self.button_clicked)
+                        ]
+                    ),
             ]
         )
 
@@ -88,14 +97,14 @@ class CalcApp(ft.Container):
             self.result.value = "0"
             self.reset()
         # 数字ボタンが押された場合の処理
-        elif data in ("0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "."):
+        elif data in ("0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "."):
             if self.result.value == "0" or self.new_operand:
                 self.result.value = data
                 self.new_operand = False
             else: 
                 self.result.value = self.result.value + data
         # 演算子ボタンが押された場合の処理
-        elif data in ("+", "-", "*", "/"):
+        elif data in ("+", "-", "*", "/", "xʸ"):
             self.result.value = self.calculate(
                 self.operand1, float(self.result.value), self.operator
             )
@@ -123,6 +132,12 @@ class CalcApp(ft.Container):
                 self.result.value = str(
                     self.format_number(abs(float(self.result.value)))
                 )
+        # 単項演算子ボタンが押された場合の処理
+        elif data in ("√", "x²", "1/x", "x³"):
+            self.result.value = self.calculate(
+                self.operand1, float(self.result.value), data
+            )
+
         self.update()
 
 
@@ -148,6 +163,29 @@ class CalcApp(ft.Container):
                 return "Error"
             else:
                 return self.format_number(operand1 / operand2)
+        elif operator == "√": # 平方根
+            if operand2 < 0: # 負の数の平方根はエラーを返す
+                return "Error"
+            else:
+                return self.format_number(operand2 ** 0.5)
+        elif operator == "x²": # 2乗
+            return self.format_number(operand2 ** 2)
+        elif operator == "1/x": # 逆数
+            if operand2 == 0: # 割る数が0の場合はエラーを返す
+                return "Error"
+            else:
+                return self.format_number(1 / operand2)
+        elif operator == "x³": # 3乗
+            return self.format_number(operand2 ** 3)
+        elif operator == "xʸ": # y乗
+            if operand1 == 0 and operand2 < 0: # 0に負の累乗(分母が0)をエラーにする
+                return " Error"
+            if operand1 < 0 and operand2 % 1 != 0: # 負の数に小数の累乗(平方根など)をエラーにする
+                return "Error"
+            try:
+                return self.format_number(operand1 ** operand2)
+            except OverflowError: # 計算結果が大きすぎる場合はエラーを返す
+                return "Error"
         
     # リセットする関数
     def reset(self):
